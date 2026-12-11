@@ -180,7 +180,7 @@ section{padding:112px 0;border-top:1px solid var(--ln)}
    </ul>
   </div>
   <div class="fv" aria-label="Sample hourly cost of one trade">
-   <h4>Buy $1,000 of ETH on Base: cost by hour</h4>
+   <h4>Buy $10,000 of ETH on Base: cost by hour</h4>
    <p class="s">Average all in cost for each of the last 24 hours</p>
    <div class="hb" id="pBars"></div>
    <div class="hbl"><span>24h ago</span><span>12h</span><span>Now</span></div>
@@ -570,7 +570,7 @@ h3.sec{font-size:15px;margin:26px 0 12px}
  <div class="atop">
   <a class="logo" href="#home" aria-label="Back to the Edgeproof site"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="5" fill="none" stroke="#4f8cff" stroke-width="1.6"/><path d="M5 15.5h12" stroke="#5f6670" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M5 13l4-4 3 2.2L17 5.5" fill="none" stroke="#e8ebef" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Edgeproof</a>
   <span class="pill">Demo</span>
-  <div class="st"><div><small>Bankroll</small><b>$1,000.00</b></div><div><small>Today's P&amp;L</small><b class="mu">No trades</b></div><div><small>Daily loss left</small><b>$50.00</b></div></div>
+  <div class="st"><div><small>Bankroll</small><b>$25,000.00</b></div><div><small>Today's P&amp;L</small><b class="mu">No trades</b></div><div><small>Daily loss left</small><b>$1,250.00</b></div></div>
   <div class="r"><a class="btn sm" href="#home">Back to site</a><button class="btn p sm" data-join="pro">Join the waitlist</button></div>
  </div>
  <div class="anote"><b>Sample data.</b> All prices and results are made up. They are frozen at Dec 1, 2026, 2:00 PM ET. Nothing here is live. Nothing here is a trade idea.</div>
@@ -634,10 +634,11 @@ function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15
 
 /* ---------- Cost check: sample trades on 12 venues ---------- */
 const EX={Kraken:1,Coinbase:1};
+const SZ=10000,USD=p=>'$'+(p*SZ/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const TRADES=[
- {tok:'ETH',seed:4,lo:.31,hi:.95,v:[['Base',.42],['Arbitrum',.45],['Hyperliquid',.48],['Solana',.55],['BNB Chain',.58],['Monad',.61],['Polygon',.66],['Avalanche',.69],['Ethereum',.71],['Tron',.83],['Kraken',.86],['Coinbase',.98]],parts:[['Route fees',3.00],['Price impact',1.14],['Gas',.06]]},
- {tok:'SOL',seed:9,lo:.22,hi:.64,v:[['Solana',.36],['Hyperliquid',.44],['Base',.61],['BNB Chain',.64],['Arbitrum',.66],['Monad',.72],['Avalanche',.75],['Polygon',.79],['Kraken',.87],['Tron',.91],['Ethereum',.95],['Coinbase',.99]],parts:[['Route fees',2.50],['Price impact',1.09],['Network fee',.01]]},
- {tok:'BTC',seed:15,lo:.28,hi:.80,v:[['Base',.39],['Hyperliquid',.47],['Arbitrum',.52],['BNB Chain',.54],['Solana',.63],['Ethereum',.68],['Avalanche',.74],['Polygon',.81],['Kraken',.84],['Monad',.88],['Tron',.93],['Coinbase',.97]],parts:[['Route fees',3.00],['Price impact',.84],['Gas',.06]]}];
+ {tok:'ETH',seed:4,lo:.22,hi:.70,v:[['Base',.30],['Ethereum',.34],['Arbitrum',.36],['Hyperliquid',.41],['Solana',.52],['BNB Chain',.55],['Polygon',.63],['Avalanche',.68],['Monad',.74],['Tron',.86],['Kraken',.92],['Coinbase',1.05]],parts:[['Route fees',15.00],['Price impact',14.85],['Gas',.15]]},
+ {tok:'SOL',seed:9,lo:.18,hi:.55,v:[['Solana',.28],['Hyperliquid',.35],['Base',.49],['BNB Chain',.53],['Arbitrum',.56],['Ethereum',.61],['Avalanche',.66],['Polygon',.72],['Monad',.78],['Tron',.88],['Kraken',.94],['Coinbase',1.08]],parts:[['Route fees',12.50],['Price impact',15.49],['Network fee',.01]]},
+ {tok:'BTC',seed:15,lo:.24,hi:.68,v:[['Base',.32],['Ethereum',.35],['Arbitrum',.40],['Hyperliquid',.43],['BNB Chain',.47],['Solana',.58],['Avalanche',.66],['Polygon',.74],['Monad',.81],['Tron',.89],['Kraken',.90],['Coinbase',1.03]],parts:[['Route fees',15.00],['Price impact',16.85],['Gas',.15]]}];
 TRADES.forEach(T=>{T.now=T.v[0][1];T.best=T.v[0][0]});
 const N=96,NOWMIN=14*60;
 function costSeries(T){const r=rng(T.seed),ph=r()*24;let a=[];
@@ -654,16 +655,16 @@ function verdict(T,a){const cheaper=a.filter(v=>v>T.now).length/N,p=Math.round(c
  return {c:'wait',l:'Wait if you can',t:'Now is more expensive than '+(100-p)+'% of the last 24 hours.'+win}}
 function hourly(a){const h=[];for(let i=0;i<24;i++)h.push(a.slice(i*4,i*4+4).reduce((x,y)=>x+y,0)/4);const s=[...h].sort((x,y)=>x-y),t1=s[7],t2=s[15];return h.map(v=>({v,c:v<=t1?'lo':v>t2?'hi':''}))}
 function venueRows(T){const mx=T.v[T.v.length-1][1];
- return T.v.map((r,i)=>'<div class="vr'+(i===0?' best':i===T.v.length-1?' worst':'')+'"><span class="n">'+r[0]+'<small>'+(EX[r[0]]?'Exchange':'Chain')+'</small></span><div class="t"><span style="width:'+(r[1]/mx*100).toFixed(1)+'%"></span></div><span class="num"><b>$'+(r[1]*10).toFixed(2)+'</b> '+r[1].toFixed(2)+'%</span></div>').join('')}
+ return T.v.map((r,i)=>'<div class="vr'+(i===0?' best':i===T.v.length-1?' worst':'')+'"><span class="n">'+r[0]+'<small>'+(EX[r[0]]?'Exchange':'Chain')+'</small></span><div class="t"><span style="width:'+(r[1]/mx*100).toFixed(1)+'%"></span></div><span class="num"><b>'+USD(r[1])+'</b> '+r[1].toFixed(2)+'%</span></div>').join('')}
 function tiles(T){const w=T.v[T.v.length-1];
- return '<div><small>Cheapest now</small><b>$'+(T.now*10).toFixed(2)+'</b><span>'+T.best+', '+T.now.toFixed(2)+'%</span></div>'+
- '<div><small>Most expensive</small><b>$'+(w[1]*10).toFixed(2)+'</b><span>'+w[0]+', '+w[1].toFixed(2)+'%</span></div>'+
- '<div class="sv"><small>You save</small><b>$'+((w[1]-T.now)*10).toFixed(2)+'</b><span>on this one trade</span></div>'}
+ return '<div><small>Cheapest now</small><b>'+USD(T.now)+'</b><span>'+T.best+', '+T.now.toFixed(2)+'%</span></div>'+
+ '<div><small>Most expensive</small><b>'+USD(w[1])+'</b><span>'+w[0]+', '+w[1].toFixed(2)+'%</span></div>'+
+ '<div class="sv"><small>You save</small><b>'+USD(w[1]-T.now)+'</b><span>on this one trade</span></div>'}
 
 /* hero */
 let hSel=0;
 function hero(){const T=TRADES[hSel];
- $('#hTitle').textContent='Buy $1,000 of '+T.tok+' with USDC';
+ $('#hTitle').textContent='Buy $10,000 of '+T.tok+' with USDC';
  $('#hPre').innerHTML=TRADES.map((t,i)=>'<button data-ht="'+i+'" class="'+(i===hSel?'on':'')+'" aria-pressed="'+(i===hSel)+'">'+t.tok+'</button>').join('');
  $('#hTiles').innerHTML=tiles(T);$('#hRows').innerHTML=venueRows(T)}
 hero();
@@ -813,9 +814,9 @@ function drawCost(svg,a,T){
  svg.innerHTML=g}
 function vTc(){const T=TRADES[dSel],a=SER[dSel],v=verdict(T,a),h=hourly(a),mx=Math.max(...h.map(x=>x.v)),tot=T.parts.reduce((s,p)=>s+p[1],0);
  return '<div class="hd"><h2>Cost check</h2><span>Find the cheapest route and the best time for your trade.</span></div>'+
- '<div class="dtc"><div class="pn"><div class="pre" role="group" aria-label="Sample trades">'+TRADES.map((t,i)=>'<button data-dt="'+i+'" class="'+(i===dSel?'on':'')+'" aria-pressed="'+(i===dSel)+'">Buy $1,000 of '+t.tok+'</button>').join('')+'</div>'+
+ '<div class="dtc"><div class="pn"><div class="pre" role="group" aria-label="Sample trades">'+TRADES.map((t,i)=>'<button data-dt="'+i+'" class="'+(i===dSel?'on':'')+'" aria-pressed="'+(i===dSel)+'">Buy $10,000 of '+t.tok+'</button>').join('')+'</div>'+
  '<div class="cust"><input aria-label="Amount" value="Amount" disabled><input aria-label="Token that you pay with" value="Pay with" disabled><input aria-label="Token that you want" value="Buy" disabled><button class="btn sm" data-lock="custom">Check my trade</button></div>'+
- '<div class="big"><div><small>Cheapest all in cost now, on '+esc(T.best)+'</small><b>'+T.now.toFixed(2)+'%</b><span class="mu" style="font-size:14px">$'+(T.now*10).toFixed(2)+' on $1,000</span></div><span class="vd '+v.c+'">'+v.l+'</span></div>'+
+ '<div class="big"><div><small>Cheapest all in cost now, on '+esc(T.best)+'</small><b>'+T.now.toFixed(2)+'%</b><span class="mu" style="font-size:14px">'+USD(T.now)+' on $10,000</span></div><span class="vd '+v.c+'">'+v.l+'</span></div>'+
  '<p class="vtx">'+esc(v.t)+'</p>'+
  '<div class="cth"><b>Cost of this trade on '+esc(T.best)+', last 24 hours</b><span>Green area: the cheapest 2 hours</span></div>'+
  '<svg id="dChart" class="dch" role="img" aria-label="Sample cost of this trade over the last 24 hours. The cheapest 2 hours are shaded green."></svg><div class="axl"><span>24h ago</span><span>18h</span><span>12h</span><span>6h</span><span>Now</span></div>'+
@@ -875,7 +876,7 @@ function vLock(k){const L=LOCKS[k];
  return '<div class="pn lkp"><span class="vd INSUFFICIENT">In build for Elite</span><h3>'+(k==='tickets'?'Trade tickets':'Trade journal')+'</h3><p>'+esc(L[2])+'</p>'+
  '<div class="tk blur" aria-hidden="true">'+stackT(ARB[0])+'</div><button class="btn p" data-lock="'+k+'">See Elite</button></div>'}
 function vSe(){
- const F=[['Bankroll ($)','The total money that this tool can use in its calculations.','1000'],['Usual trade size ($)','Each quote and slippage check uses this size.','500'],['Kraken taker fee (%)','See Kraken Pro, Settings, Fees.','0.80'],['Coinbase Advanced taker fee (%)','Estimate. See your fee page.','0.90'],['Short term tax rate (%)','Worst case estimate. Ask your CPA.','45.79'],['Minimum profit per trade (%)','After all costs and tax.','1'],['Seconds to fill both orders','Used to calculate the risk that the price moves.','3'],['Maximum slippage (%)','Above this value, the depth check fails.','0.5'],['Maximum risk per trade (% of bankroll)','Used to size each signal.','2'],['Maximum daily loss (% of bankroll)','The tool locks for the day at this loss.','5']];
+ const F=[['Bankroll ($)','The total money that this tool can use in its calculations.','25000'],['Usual trade size ($)','Each quote and slippage check uses this size.','500'],['Kraken taker fee (%)','See Kraken Pro, Settings, Fees.','0.80'],['Coinbase Advanced taker fee (%)','Estimate. See your fee page.','0.90'],['Short term tax rate (%)','Worst case estimate. Ask your CPA.','45.79'],['Minimum profit per trade (%)','After all costs and tax.','1'],['Seconds to fill both orders','Used to calculate the risk that the price moves.','3'],['Maximum slippage (%)','Above this value, the depth check fails.','0.5'],['Maximum risk per trade (% of bankroll)','Used to size each signal.','2'],['Maximum daily loss (% of bankroll)','The tool locks for the day at this loss.','5']];
  return '<div class="hd"><h2>Settings</h2><span>You cannot change the demo values.</span><button class="btn p sm" data-lock="save">Save my values</button></div><div class="fgrid">'+
  F.map((f,i)=>'<div class="fld"><label for="sf'+i+'">'+f[0]+'</label><small>'+f[1]+'</small><input id="sf'+i+'" type="text" value="'+f[2]+'" disabled></div>').join('')+'</div>'}
 const VIEWS={tc:vTc,arb:vArb,su:vSu,hl:vHl,tk:()=>vLock('tickets'),jr:()=>vLock('journal'),se:vSe};
